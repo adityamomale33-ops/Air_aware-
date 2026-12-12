@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0ea5e9" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>AirAware — Smart Air Quality Monitor & Predictor</title>
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="/icons/icon.svg" />
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body>
+  <div id="appRoot" class="app-shell">
+    <!-- Desktop Sidebar Navigation -->
+    <aside class="sidebar" aria-label="Primary Navigation">
+      <div class="brand">
+        <img src="/icons/icon.svg" alt="AirAware Logo" class="brand-logo" />
+        <div>
+          <span class="brand-name">AirAware</span>
+          <span class="brand-sub">Smart AQI Intelligence</span>
+        </div>
+      </div>
+
+      <nav class="nav-links" id="desktopNav">
+        <button class="nav-btn active" data-tab="monitor">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20V10M18 20V4M6 20v-4"/></svg>
+          <span>Monitor</span>
+        </button>
+        <button class="nav-btn" data-tab="predict">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 17l6-6 4 4 8-8"/><path d="M17 7h4v4"/></svg>
+          <span>Predict &amp; Simulate</span>
+        </button>
+        <button class="nav-btn" data-tab="understand">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+          <span>Understand</span>
+        </button>
+        <button class="nav-btn" data-tab="health">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z"/></svg>
+          <span>Health &amp; Log</span>
+        </button>
+        <button class="nav-btn" data-tab="community">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+          <span>Community &amp; Alerts</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="profile-pill-box">
+          <label for="sidebarProfileSelect">Health Profile</label>
+          <select id="sidebarProfileSelect" class="select-input"></select>
+        </div>
+        <button id="installPwaBtn" class="btn-outline hidden">Install Mobile App</button>
+      </div>
+    </aside>
+
+    <!-- Main Workspace Area -->
+    <div class="main-wrap">
+      <!-- Sticky Top Control Bar -->
+      <header class="topbar">
+        <div class="mobile-brand-mini">
+          <img src="/icons/icon.svg" alt="AirAware" />
+          <span>AirAware</span>
+        </div>
+
+        <div class="search-box">
+          <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.3-4.3"/></svg>
+          <input id="citySearchInput" type="search" placeholder="Search any city worldwide (e.g. Pune, Tokyo, London)..." autocomplete="off" />
+          <button id="gpsBtn" class="icon-btn" title="Use GPS Location" aria-label="Use GPS Location">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/></svg>
+          </button>
+          <div id="searchResults" class="search-dropdown hidden"></div>
+        </div>
+
+        <div class="topbar-actions">
+          <button id="saveCityBtn" class="btn-chip" title="Save current city">
+            <span>+ Save City</span>
+          </button>
+          <button id="mobilePreviewBtn" class="btn-chip hide-on-mobile" title="Preview Mobile App Layout">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="15" height="15"><rect x="6" y="2" width="12" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+            <span id="mobilePreviewLabel">Mobile View</span>
+          </button>
+          <button id="themeToggleBtn" class="icon-btn" title="Toggle Light/Dark Theme" aria-label="Toggle theme">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- Saved City Quick Chips -->
+      <div class="city-chips-bar" id="savedCityChips"></div>
+
+      <!-- Alert Banner -->
+      <div id="alertBanner" class="alert-banner hidden" role="alert">
+        <div class="alert-banner-text">
+          <strong>Air Quality Threshold Alert:</strong>
+          <span id="alertBannerMsg"></span>
+        </div>
+        <button id="dismissAlertBtn" class="btn-chip">Acknowledge</button>
+      </div>
+
+      <!-- Scrollable Views -->
+      <main class="content-area">
+        <!-- TAB 1: MONITOR -->
+        <section id="tab-monitor" class="tab-view active">
+          <div class="grid-hero">
+            <!-- Hero AQI Card -->
+            <article class="card hero-aqi-card" id="heroAqiCard">
+              <div class="card-header">
+                <div>
+                  <span class="eyebrow" id="sourceModeBadge">Loading telemetry...</span>
+                  <h1 class="city-title" id="currentCityTitle">Pune</h1>
+                  <p class="coord-sub" id="currentCoords">18.52°N, 73.86°E</p>
+                </div>
+                <span class="category-pill" id="aqiCategoryPill">--</span>
+              </div>
+
+              <div class="hero-gauge-row">
+                <div class="gauge-wrap">
+                  <svg id="aqiGaugeSvg" viewBox="0 0 220 140" class="aqi-gauge"></svg>
+                </div>
+                <div class="hero-insights">
+                  <p class="hero-summary" id="aqiSummaryText">Analyzing local air quality...</p>
+                  <div class="hero-stat-pills">
+                    <div class="mini-stat">
+                      <span class="mini-label">Dominant</span>
+                      <strong id="dominantPollutantVal">--</strong>
+                    </div>
+                    <div class="mini-stat">
+                      <span class="mini-label">Safe Outdoor</span>
+                      <strong id="heroSafeMinsVal">--</strong>
+                    </div>
+                    <div class="mini-stat">
+                      <span class="mini-label">24h Eq. Dose</span>
+                      <strong id="heroCigVal">--</strong>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="weather-strip">
+                <div class="wx-item"><span>Temp</span><strong id="wxTemp">--</strong></div>
+                <div class="wx-item"><span>Humidity</span><strong id="wxHumidity">--</strong></div>
+                <div class="wx-item"><span>Wind</span><strong id="wxWind">--</strong></div>
+                <div class="wx-item"><span>UV Index</span><strong id="wxUv">--</strong></div>
+              </div>
+            </article>
+
+            <!-- Pollution Source Attribution Card -->
+            <article class="card">
+              <div class="card-header">
+                <div>
+                  <span class="eyebrow">Chemical &amp; Dispersion Signature</span>
+                  <h2>Contributing Pollution Factors</h2>
+                </div>
+              </div>
+              <div id="sourcesList" class="sources-list"></div>
+              <div class="source-callout" id="sourceTakeaway"></div>
+            </article>
+          </div>
+
+          <!-- 6-Pollutant Monitoring Grid -->
+          <section class="section-block">
+            <div class="section-head">
+              <div>
+                <h2>Live Pollutant Telemetry</h2>
+                <p class="muted">Click any pollutant card to inspect its sources, WHO 24h limit, and bodily impact.</p>
+              </div>
+            </div>
+            <div id="pollutantGrid" class="pollutant-grid"></div>
+            <div id="pollutantDetailPanel" class="detail-drawer hidden"></div>
+          </section>
+
+          <!-- Multi-City Comparison -->
+          <section class="section-block">
+            <article class="card">
+              <div class="card-header">
+                <div>
+                  <span class="eyebrow">Regional Benchmarking</span>
+                  <h2>Saved Cities Air Quality Comparison</h2>
+                </div>
+                <button id="refreshCompareBtn" class="btn-chip">Refresh</button>
+              </div>
+              <div id="compareChartWrap" class="compare-bars"></div>
+            </article>
+          </section>
+        </section>
+
+        <!-- TAB 2: PREDICT & SIMULATE -->
+        <section id="tab-predict" class="tab-view">
+          <div class="grid-two-wide">
+            <article class="card span-2">
+              <div class="card-header wrap-gap">
+                <div>
+                  <span class="eyebrow" id="mlModelBadge">AirAware Ridge-Fourier Dispersion Model</span>
+                  <h2>ML Air Quality Forecast</h2>
+                </div>
+                <div class="segmented-control" id="horizonControl">
+                  <button class="seg-btn active" data-hours="24">24 Hours</button>
+                  <button class="seg-btn" data-hours="72">72 Hours</button>
+                </div>
+              </div>
+
+              <div class="forecast-kpis" id="forecastKpis"></div>
+
+              <div class="chart-container">
+                <svg id="forecastSvg" viewBox="0 0 840 300" preserveAspectRatio="none" class="forecast-svg"></svg>
+                <div id="forecastTooltip" class="chart-tooltip hidden"></div>
+              </div>
+              <p class="chart-legend">
+                <span class="leg-dot" style="background:#38bdf8"></span> Predicted AQI
+                <span class="leg-band"></span> 90% Prediction Confidence Band
+                <span class="leg-hint">Hover or tap chart points to inspect hourly PM2.5, O₃, wind &amp; temperature</span>
+              </p>
+            </article>
+
+            <!-- What-If Intervention Simulator -->
+            <article class="card span-2">
+              <div class="card-header wrap-gap">
+                <div>
+                  <span class="eyebrow">Interactive Policy &amp; Weather Lab</span>
+                  <h2>"What-If" Pollution Simulator</h2>
+                </div>
+                <button id="resetSimBtn" class="btn-chip">Reset Baseline</button>
+              </div>
+              <div class="sim-grid">
+                <div class="sim-controls">
+                  <div class="slider-group">
+                    <div class="slider-label"><span>Traffic Emissions</span><strong id="lblTraffic">0%</strong></div>
+                    <input type="range" id="simTraffic" min="-60" max="40" step="5" value="0" />
+                  </div>
+                  <div class="slider-group">
+                    <div class="slider-label"><span>Industrial Output</span><strong id="lblIndustry">0%</strong></div>
+                    <input type="range" id="simIndustry" min="-60" max="40" step="5" value="0" />
+                  </div>
+                  <div class="slider-group">
+                    <div class="slider-label"><span>Wind Dispersion Shift</span><strong id="lblWind">0 km/h</strong></div>
+                    <input type="range" id="simWind" min="-8" max="15" step="1" value="0" />
+                  </div>
+                  <div class="slider-group">
+                    <div class="slider-label"><span>Urban Green Bio-Filter</span><strong id="lblGreen">0%</strong></div>
+                    <input type="range" id="simGreen" min="0" max="40" step="5" value="0" />
+                  </div>
+                </div>
+
+                <div class="sim-output" id="simOutputCard">
+                  <div class="sim-score-row">
+                    <div>
+                      <span class="muted">Baseline AQI</span>
+                      <div class="sim-num" id="simBaseAqi">--</div>
+                    </div>
+                    <div class="sim-arrow">→</div>
+                    <div>
+                      <span class="muted">Simulated AQI</span>
+                      <div class="sim-num" id="simNewAqi">--</div>
+                    </div>
+                  </div>
+                  <div class="sim-delta-badge" id="simDeltaBadge">Adjust sliders to test scenarios</div>
+                  <div class="sim-health-impact" id="simHealthImpact"></div>
+                </div>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <!-- TAB 3: UNDERSTAND -->
+        <section id="tab-understand" class="tab-view">
+          <div class="section-head">
+            <div>
+              <h2>Understand Air Pollution &amp; Its Impact</h2>
+              <p class="muted">Interactive guide to AQI thresholds, microscopic particle scales, and weather mechanics.</p>
+            </div>
+          </div>
+
+          <article class="card section-block">
+            <h3>1. Interactive US EPA AQI Scale Explorer</h3>
+            <div class="aqi-scale-bar" id="aqiScaleExplorer"></div>
+            <div id="aqiScaleInfo" class="scale-info-box"></div>
+          </article>
+
+          <div class="grid-two-wide section-block">
+            <article class="card">
+              <h3>2. How Small is PM2.5?</h3>
+              <p class="muted">Fine particulates bypass nasal hair filters and lodge deep inside lung alveoli.</p>
+              <div class="particle-visual">
+                <div class="p-circle hair" title="Human Hair: ~70 µm"><span>70 µm<br/>Human Hair</span></div>
+                <div class="p-circle pm10" title="PM10 Dust: <= 10 µm"><span>10 µm<br/>PM10</span></div>
+                <div class="p-circle pm25" title="PM2.5 Fine: <= 2.5 µm"><span>2.5 µm<br/>PM2.5</span></div>
+              </div>
+            </article>
+
+            <article class="card">
+              <h3>3. Weather Drivers of Pollution</h3>
+              <ul class="edu-list">
+                <li><strong>Temperature Inversion:</strong> Cool ground air trapped under warm air acts like a lid, spiking morning smog.</li>
+                <li><strong>Wind Speed:</strong> Winds below 7 km/h allow exhaust to pool; winds above 15 km/h rapidly dilute plumes.</li>
+                <li><strong>Sunlight &amp; Heat:</strong> UV rays convert vehicle NOₓ and VOCs into afternoon ground-level Ozone (O₃).</li>
+                <li><strong>High Humidity:</strong> Water vapor swells hygroscopic particles, worsening haze and light scattering.</li>
+              </ul>
+            </article>
+          </div>
+
+          <article class="card section-block">
+            <h3>4. Pollutant Reference Guide</h3>
+            <div id="encyclopediaGrid" class="encyclopedia-grid"></div>
+          </article>
+        </section>
+
+        <!-- TAB 4: HEALTH & LOG -->
+        <section id="tab-health" class="tab-view">
+          <div class="grid-two-wide">
+            <article class="card">
+              <div class="card-header">
+                <div>
+                  <span class="eyebrow">Personalized Protection</span>
+                  <h2>Health Risk &amp; Exposure Advisor</h2>
+                </div>
+              </div>
+              <div class="profile-pills" id="healthProfilePills"></div>
+              <div id="healthAdvisorBox" class="health-advisor-box"></div>
+            </article>
+
+            <article class="card">
+              <div class="card-header">
+                <div>
+                  <span class="eyebrow">Daily Exposure Tracker</span>
+                  <h2>Log Symptoms &amp; Outdoor Time</h2>
+                </div>
+              </div>
+              <form id="healthLogForm" class="stack-form">
+                <div class="form-row">
+                  <label>
+                    <span>Outdoor Exposure (minutes)</span>
+                    <input type="number" id="logMinutes" min="0" max="720" value="45" required />
+                  </label>
+                  <label>
+                    <span>Observed Symptoms</span>
+                    <select id="logSymptoms">
+                      <option value="None">None (Feeling great)</option>
+                      <option value="Dry Throat">Dry Throat / Mild Irritation</option>
+                      <option value="Cough">Coughing</option>
+                      <option value="Wheezing / Shortness of Breath">Wheezing / Shortness of Breath</option>
+                      <option value="Eye Irritation">Watery / Itchy Eyes</option>
+                      <option value="Headache / Fatigue">Headache / Fatigue</option>
+                    </select>
+                  </label>
+                </div>
+                <label>
+                  <span>Notes (activity, mask worn, route)</span>
+                  <input type="text" id="logNotes" placeholder="e.g., Morning walk in park with N95 mask" />
+                </label>
+                <button type="submit" class="btn-primary">Save Health Check-In</button>
+              </form>
+              <div class="logs-history">
+                <h4>Recent Exposure History</h4>
+                <div id="healthLogsList" class="logs-list"></div>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <!-- TAB 5: COMMUNITY & ALERTS -->
+        <section id="tab-community" class="tab-view">
+          <div class="grid-two-wide">
+            <article class="card">
+              <div class="card-header">
+                <div>
+                  <span class="eyebrow">Smart Threshold Monitoring</span>
+                  <h2>Alert Settings &amp; Saved Cities</h2>
+                </div>
+              </div>
+              <form id="alertSettingsForm" class="stack-form">
+                <label>
+                  <span>Warn me when AQI reaches or exceeds: <strong id="thresholdValLabel">100</strong></span>
+                  <input type="range" id="alertThresholdInput" min="50" max="250" step="10" value="100" />
+                </label>
+                <div class="btn-row">
+                  <button type="submit" class="btn-primary">Save Alert Preference</button>
+                  <button type="button" id="enablePushBtn" class="btn-outline">Enable Browser Alerts</button>
+                </div>
+              </form>
+
+              <div class="saved-manage">
+                <h4>Tracked Locations</h4>
+                <div id="savedLocationsManage" class="saved-manage-list"></div>
+              </div>
+            </article>
+
+            <article class="card">
+              <div class="card-header">
+                <div>
+                  <span class="eyebrow">Hyperlocal Citizen Sensing</span>
+                  <h2>Report Local Pollution Sighting</h2>
+                </div>
+              </div>
+              <form id="reportForm" class="stack-form">
+                <div class="form-row">
+                  <label>
+                    <span>Neighborhood / Street</span>
+                    <input type="text" id="reportArea" placeholder="e.g., FC Road / Industrial Belt" required />
+                  </label>
+                  <label>
+                    <span>Source Category</span>
+                    <select id="reportCategory">
+                      <option value="Traffic Exhaust">Traffic Exhaust</option>
+                      <option value="Construction Dust">Construction Dust</option>
+                      <option value="Waste Burning">Waste / Biomass Burning</option>
+                      <option value="Industrial Odor">Industrial Odor</option>
+                      <option value="Smog & Haze">Smog &amp; Haze</option>
+                    </select>
+                  </label>
+                </div>
+                <label>
+                  <span>Severity</span>
+                  <select id="reportSeverity">
+                    <option value="Moderate">Moderate</option>
+                    <option value="High">High</option>
+                    <option value="Severe">Severe</option>
+                  </select>
+                </label>
+                <label>
+                  <span>Observation Details</span>
+                  <input type="text" id="reportDesc" placeholder="Describe what you observe..." required />
+                </label>
+                <button type="submit" class="btn-primary">Submit Community Report</button>
+              </form>
+
+              <div class="logs-history">
+                <h4>Recent Local Air Reports</h4>
+                <div id="communityReportsList" class="logs-list"></div>
+              </div>
+            </article>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <!-- Mobile App Bottom Navigation Bar -->
+    <nav class="mobile-bottom-nav" id="mobileNav" aria-label="Mobile Navigation">
+      <button class="mnav-btn active" data-tab="monitor">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20V10M18 20V4M6 20v-4"/></svg>
+        <span>Monitor</span>
+      </button>
+      <button class="mnav-btn" data-tab="predict">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 17l6-6 4 4 8-8"/></svg>
+        <span>Predict</span>
+      </button>
+      <button class="mnav-btn" data-tab="understand">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+        <span>Learn</span>
+      </button>
+      <button class="mnav-btn" data-tab="health">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z"/></svg>
+        <span>Health</span>
+      </button>
+      <button class="mnav-btn" data-tab="community">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/></svg>
+        <span>Alerts</span>
+      </button>
+    </nav>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="/js/charts.js"></script>
+  <script src="/js/app.js"></script>
+</body>
+</html>

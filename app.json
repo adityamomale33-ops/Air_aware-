@@ -1,0 +1,17 @@
+{
+  "expo": {
+    "name": "AirAware",
+    "slug": "airaware-mobile",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "dark",
+    "android": {
+      "package": "com.airaware.app",
+      "permissions": ["ACCESS_COARSE_LOCATION", "ACCESS_FINE_LOCATION"]
+    },
+    "ios": {
+      "bundleIdentifier": "com.airaware.app",
+      "supportsTablet": true
+    }
+  }
+}

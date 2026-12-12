@@ -1,0 +1,18 @@
+{
+  "name": "AirAware — Smart Air Quality Monitor & Predictor",
+  "short_name": "AirAware",
+  "description": "Real-time air quality monitoring, ML pollution forecasting, source attribution, and personalized health protection.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#090f1d",
+  "theme_color": "#0ea5e9",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "/icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
